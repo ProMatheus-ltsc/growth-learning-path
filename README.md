@@ -4,7 +4,7 @@ AI 时代成长学习路径站点：面向个人成长的 7 大课题、22 个�
 
 - 站点形态：Vite 5 + React 18 + TypeScript 5.6 的纯静态单页应用（HashRouter），无服务端运行时。
 - 内容形态：`content/` 下的课程源（curriculum + lesson YAML + 脱敏语雀快照）经构建脚本生成每模块 6 件套 JSON、`curriculum.json` 与仓库根目录 `content-pack.json`。
-- 交付形态：`npm run build` 产出 `dist/`（base `./`），通过 GitHub Actions 部署到 GitHub Pages（仓库私有，站点公开）；进度只写浏览器 IndexedDB，不上传任何服务端。
+- 交付形态：`npm run build` 产出 `dist/`（base `./`），通过 GitHub Actions 部署到 GitHub Pages（仓库公开，站点公开）；进度只写浏览器 IndexedDB，不上传任何服务端。
 
 ## 页面与路由
 
@@ -129,13 +129,13 @@ npx playwright test tests/e2e/golden-path.spec.ts   # 只跑 c1 学习闭环
 
 - 构建产物 `dist/` 为纯静态站点，`base './'` + HashRouter，可部署在任意子路径。
 - 发布流程：`.github/workflows/deploy.yml` 在 push 到 `main` 时执行 `npm ci && npm test && npm run build`，由 `actions/upload-pages-artifact` + `actions/deploy-pages` 发布 `dist/`；PR 只跑校验不部署。
-- 站点地址：`https://ProMatheus-ltsc.github.io/growth-learning-path/`（仓库私有，Pages 站点公开）。
+- 站点地址：`https://ProMatheus-ltsc.github.io/growth-learning-path/`（仓库公开，Pages 站点公开）。
 - 访问控制：GitHub Pages 为公开静态托管，无登录拦截；如需限制访问，需在网关层（如 Cloudflare Access）另行处理，不在仓库内实现。
 - 本地可用 `npm run preview` 验证构建物；E2E 在 4173 端口自动完成 build + preview。
 
 ## 权限与隐私合规
 
-- **访问权限**：仓库私有，站点公开托管于 GitHub Pages，任何人拿到链接均可访问；站点无账号体系，不发布到知乎/公众号等外部平台。
+- **访问权限**：仓库公开，站点公开托管于 GitHub Pages，任何人拿到链接均可访问；站点无账号体系，不发布到知乎/公众号等外部平台。
 - **数据权限**：站点无服务端账号体系、无埋点、无外部请求，不采集任何用户数据；学习进度只写本机浏览器 IndexedDB，清除站点数据即清空。
 - **内容权限**：来源语雀快照必须脱敏，去除真实姓名、联系方式、账户/持仓/资产数字、家庭住址与身份证等字段；家庭成员称呼不得与真实姓名同时出现。
 - **内容边界**：站点只提供教育学习内容，不提供具体投资建议、心理治疗或法律意见，不接券商、不交易，也不代替用户做不可逆决策。
