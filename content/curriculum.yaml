@@ -1,0 +1,447 @@
+version: "2026-12-18"
+subjects:
+  - id: communication
+    title: 职场沟通与谈判
+    modules:
+      - id: c1
+        seq: 1
+        title: 沟通基本功与识人
+        code: C1
+        desc: 加分句/减分句/暂停话术、识人四型与沟通改善优先级
+        depth: deep
+        aiTier: collaborate
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/communication/c1-加分句减分句暂停话术.md
+          - content/sources/communication/c1-识人能力.md
+          - content/sources/communication/c1-遇到什么人说什么话.md
+          - content/sources/communication/c1-沟通能力.md
+          - content/sources/communication/c1-当前问题.md
+          - content/sources/communication/c1-整体改善技巧.md
+          - content/sources/communication/c1-优先级最高的问题.md
+          - content/sources/communication/c1-沟通与影响力模块总览.md
+      - id: c2
+        seq: 2
+        title: 影响力·情商·说服
+        code: C2
+        desc: 影响与说服、非暴力沟通、同理心、情商与 Small talk
+        depth: deep
+        aiTier: human
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/communication/c2-影响与说服沟通.md
+          - content/sources/communication/c2-非暴力沟通.md
+          - content/sources/communication/c2-同理心与情感智能.md
+          - content/sources/communication/c2-情商提高指南.md
+          - content/sources/communication/c2-Small talk.md
+          - content/sources/communication/c2-影响力与说服.md
+          - content/sources/communication/c2-人际与情感.md
+      - id: c3
+        seq: 3
+        title: 谈判与博弈
+        code: C3
+        desc: 高级沟通与谈判、合作谈判、薪资谈判、类型化谈判、谈判刻意练习
+        depth: deep
+        aiTier: human
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/communication/c3-高级沟通与谈判.md
+          - content/sources/communication/c3-合作谈判.md
+          - content/sources/communication/c3-薪资谈判.md
+          - content/sources/communication/c3-克服低自尊.md
+          - content/sources/communication/c3-INTJ如何成为谈判专家.md
+          - content/sources/communication/c3-ENFP在谈判中更好地驾驭情绪.md
+          - content/sources/communication/c3-ENFP如何成为谈判专家.md
+          - content/sources/communication/c3-具体能力.md
+          - content/sources/communication/c3-包含内容.md
+          - content/sources/communication/c3-短期内需要提升.md
+          - content/sources/communication/c3-补充技能.md
+          - content/sources/communication/c3-练习.md
+          - content/sources/communication/c3-如何锻炼.md
+  - id: leadership
+    title: 领导力与管理
+    modules:
+      - id: l1
+        seq: 1
+        title: 领导力基本功
+        code: L1
+        desc: 领导与协作、能力要求、通用能力、锻炼方法
+        depth: deep
+        aiTier: human
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/leadership/l1-领导与协作.md
+          - content/sources/leadership/l1-能力要求.md
+          - content/sources/leadership/l1-通用能力.md
+          - content/sources/leadership/l1-锻炼方法.md
+          - content/sources/leadership/l1-领导力及锻炼方式.md
+          - content/sources/leadership/l1-领导力发展模块总览.md
+          - content/sources/leadership/l1-领导力.md
+          - content/sources/communication/c2-人际与情感.md
+      - id: l2
+        seq: 2
+        title: 团队冲突与激励
+        code: L2
+        desc: 协作、冲突管理、如何冲突管理、激励技巧
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/leadership/l2-协作.md
+          - content/sources/leadership/l2-冲突管理.md
+          - content/sources/leadership/l2-如何冲突管理.md
+          - content/sources/leadership/l2-激励技巧.md
+      - id: l3
+        seq: 3
+        title: 向上管理与职场协作
+        code: L3
+        desc: 向上管理与汇报、向下沟通、横向协作、面对沟通能力差的人、向老板/高管进阶、层级差异与复盘检查表
+        depth: deep
+        aiTier: collaborate
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/leadership/l3-向上管理与权谋.md
+          - content/sources/leadership/l3-领导的真正难处.md
+          - content/sources/leadership/l3-如何向老板进阶.md
+          - content/sources/leadership/l3-如何向高管进阶.md
+          - content/sources/leadership/l3-不同领导层级的区别.md
+          - content/sources/leadership/l3-向上沟通.md
+          - content/sources/leadership/l3-向下沟通.md
+          - content/sources/leadership/l3-横向协作沟通.md
+          - content/sources/leadership/l3-面对沟通能力差的人怎么办.md
+          - content/sources/communication/c2-影响力与说服.md
+          - content/sources/communication/c1-沟通与影响力模块总览.md
+  - id: metacognition
+    title: 元认知与学习方法
+    modules:
+      - id: m1
+        seq: 1
+        title: 学习·练习·多角色切换
+        code: M1
+        desc: 学习与适应、如何练习（含联网版）、练习顺序、多角色动态切换
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/metacognition/m1-学习与适应.md
+          - content/sources/metacognition/m1-如何练习.md
+          - content/sources/metacognition/m1-如何练习-联网版.md
+          - content/sources/metacognition/m1-练习顺序.md
+          - content/sources/metacognition/m1-多角色动态切换.md
+          - content/sources/metacognition/m1-元认知与学习方法论模块总览.md
+          - content/sources/metacognition/m1-大纲.md
+          - content/sources/metacognition/m1-大纲-GPT优化版.md
+          - content/sources/metacognition/m1-实战案例库模块总览.md
+      - id: m2
+        seq: 2
+        title: 系统思维与复杂决策
+        code: M2
+        desc: 战略蓝图/系统思维、INTJ 战略实例、思维与认知、复杂决策、创意、信息过载、批判性思维清单
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/metacognition/m2-构建更复杂、更精妙的战略蓝图和系统性解决方案.md
+          - content/sources/metacognition/m2-用 INTJ 战略蓝图框架解决「Java 新人成长」实例.md
+          - content/sources/metacognition/m2-思维和认知.md
+          - content/sources/metacognition/m2-核心能力刻意训练清单：批判性思维、表达、自驱学习.md
+          - content/sources/metacognition/m2-思维与认知升级模块总览.md
+      - id: m3
+        seq: 3
+        title: AI 时代核心能力
+        code: M3
+        desc: AI 应用指南、AI 工具通用能力、数据解读、专业发展路线图、能力金字塔
+        depth: standard
+        aiTier: collaborate
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/metacognition/m3-AI应用指南.md
+          - content/sources/metacognition/m3-AI工具使用.md
+          - content/sources/metacognition/m3-通用能力.md
+          - content/sources/metacognition/m3-数据解读与AI工具使用.md
+          - content/sources/metacognition/m3-专业发展的升级原则与实践路线图.md
+          - content/sources/metacognition/m3-AI时代核心能力模块总览.md
+          - content/sources/metacognition/m3-技术提升.md
+          - content/sources/metacognition/m1-元认知与学习方法论模块总览.md
+          - content/sources/metacognition/m1-大纲.md
+          - content/sources/metacognition/m1-大纲-GPT优化版.md
+          - content/sources/metacognition/m3-知识关联索引.md
+  - id: career
+    title: 职业规划与求职
+    modules:
+      - id: j1
+        seq: 1
+        title: 简历与 JD 匹配
+        code: J1
+        desc: 简历模版、Top5 岗位匹配、收集 JD 并写简历的流程、示例与参考文献
+        depth: deep
+        aiTier: collaborate
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/career/j1-简历模版.md
+          - content/sources/career/j1-针对性简历-Top5岗位匹配.md
+          - content/sources/career/j1-收集岗位JD并根据JD写简历的流程.md
+          - content/sources/career/j1-示例.md
+          - content/sources/career/j1-参考文献.md
+          - content/sources/career/j1-最终市场分析报告.md
+      - id: j2
+        seq: 2
+        title: 市场分析与岗位选择
+        code: J2
+        desc: 城市市场分析报告、职业规划综合分析报告
+        depth: standard
+        aiTier: collaborate
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/career/j1-最终市场分析报告.md
+          - content/sources/career/j2-选择排序.md
+          - content/sources/career/j2-实践--考公.md
+      - id: j4
+        seq: 4
+        title: 能力评估与学习安排
+        code: J4
+        desc: 四级评估法、目标掌握深度、做题安排、选择排序、核心安排
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/career/j4-如何评估自己懂没懂-四级评估法.md
+          - content/sources/career/j4-目标掌握深度.md
+          - content/sources/career/j4-各业务域掌握深度.md
+          - content/sources/career/j4-做题安排.md
+          - content/sources/career/j2-选择排序.md
+          - content/sources/career/j4-核心安排.md
+  - id: investing
+    title: 投资理财
+    modules:
+      - id: i1
+        seq: 1
+        title: 投资体系与自我认知
+        code: I1
+        desc: 投资觉醒之路、计划路线、投资分布、年度复盘、双轨制账务风险
+        depth: deep
+        aiTier: human
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/investing/i1-投资觉醒之路.md
+          - content/sources/investing/i1-计划路线.md
+          - content/sources/investing/i1-2.1-投资现状与资产配置分析.md
+          - content/sources/investing/i1-2.3-自我认知与适合度评估.md
+          - content/sources/investing/i1-3.1-中线波段与投资宪法.md
+          - content/sources/investing/i1-4.1-A股战场与十条铁律.md
+          - content/sources/investing/i1-今年投资复盘.md
+          - content/sources/investing/i1-投资分布.md
+          - content/sources/investing/i1-双轨制账务风险.md
+          - content/sources/investing/i1-实践--A股是否值得投资.md
+      - id: i2
+        seq: 2
+        title: 期权与可转债
+        code: I2
+        desc: 现金担保卖出看跌期权、备兑开仓机制、可转债条款与风险
+        depth: standard
+        aiTier: collaborate
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/investing/i2-可转债条款与风险.md
+          - content/sources/investing/i2-美股长期策略.md
+          - content/sources/investing/i2-现金担保卖出看跌期权.md
+          - content/sources/investing/i2-备兑开仓策略.md
+      - id: i3
+        seq: 3
+        title: 美股与全球配置
+        code: I3
+        desc: 长期持有、分散风险、汇率与购买力、全球资产配置、市场行为与复盘
+        depth: standard
+        aiTier: collaborate
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/investing/i3-全球资产配置.md
+          - content/sources/investing/i3-博弈视角.md
+          - content/sources/investing/i2-美股长期策略.md
+  - id: family
+    title: 家庭与亲密关系
+    modules:
+      - id: f1
+        seq: 1
+        title: 家庭管理与沟通
+        code: F1
+        desc: 家庭行为负面清单、家庭使用说明书、情绪铃铛、话语重构、大家庭关系、孝顺
+        depth: deep
+        aiTier: human
+        weight: 1.5
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/family/f1-和大家庭的关系.md
+          - content/sources/family/f1-孝顺的定义权.md
+          - content/sources/family/f1-家庭使用说明书.md
+          - content/sources/family/f1-家庭行为负面清单.md
+          - content/sources/family/f1-尊重父母的意愿.md
+          - content/sources/family/f1-幸福为何相似不幸为何各异.md
+          - content/sources/family/f1-情绪铃铛.md
+          - content/sources/family/f1-英文重构方式.md
+          - content/sources/family/f1-话语重构.md
+          - content/sources/family/f1-圣经如何教导我们爱父母、爱配偶.md
+      - id: f2
+        seq: 2
+        title: 原生家庭与自我成长
+        code: F2
+        desc: 父母是否爱自己、精神弑父、应对父母情绪、打压式家庭、原生家庭风险与自救、权责对等、家庭边界
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/family/f2-从权责缺失到自我修复.md
+          - content/sources/family/f2-原生家庭四种类型的反驳.md
+          - content/sources/family/f2-原生家庭强弱标签与责任感.md
+          - content/sources/family/f2-原生家庭烂透了的人如何相处.md
+          - content/sources/family/f2-家庭中的权责对等.md
+          - content/sources/family/f2-打压式家庭与情绪化父母.md
+          - content/sources/family/f2-经济不独立时，如何平衡对与父母的依赖和自我边界的建立.md
+          - content/sources/family/f2-父母是否爱自己.md
+          - content/sources/family/f2-如何与不爱自己的父母相处.md
+          - content/sources/family/f2-精神弑父.md
+          - content/sources/family/f2-如何应对父母的情绪反应.md
+          - content/sources/family/f2-圣经如何教导我们关爱自己的孩子.md
+      - id: f3
+        seq: 3
+        title: 婚恋案例与决策
+        code: F3
+        desc: 彩礼谈判多版本案例、买房案例、与父母沟通、婚姻的法律与文化底座
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/family/f3-买房案例.md
+          - content/sources/family/f3-彩礼案例-利益结构与方案.md
+          - content/sources/family/f3-彩礼案例2.md
+          - content/sources/family/f3-彩礼案例3.md
+          - content/sources/family/f3-彩礼案例4.md
+          - content/sources/family/f3-彩礼混合案例-系统思维角度.md
+          - content/sources/family/f3-彩礼混合案例-解决方案.md
+          - content/sources/family/f3-彩礼混合案例-谈判能力差异.md
+          - content/sources/family/f3-实战-关于父母的沟通.md
+          - content/sources/family/f3-东亚与英美民法典区别.md
+      - id: f4
+        seq: 4
+        title: 亲密关系与婚后经营
+        code: F4
+        desc: 婚姻问题与婚前准备、婚后关系变化、家庭沟通五步循环、边界三线与家庭例会、婆媳关系、双方父母压力
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/family/f4-婚姻问题.md
+          - content/sources/family/f4-婚后关系.md
+          - content/sources/family/f4-家庭沟通方法.md
+          - content/sources/family/f4-婆媳关系处理.md
+          - content/sources/family/f2-如何面对双方父母的压力.md
+          - content/sources/communication/c1-沟通与影响力模块总览.md
+          - content/sources/family/f1-圣经如何教导我们爱父母、爱配偶.md
+  - id: business
+    title: 副业与商业化
+    modules:
+      - id: b1
+        seq: 1
+        title: 副业选择与变现路径
+        code: B1
+        desc: 副业选择、信息差与暴利、产品验证和内容副业的最小闭环
+        depth: standard
+        aiTier: collaborate
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/business/b1-副业选择.md
+          - content/sources/business/b1-暴利与坑人.md
+          - content/sources/business/b1-暴利类型选择.md
+          - content/sources/business/b1-理财副业.md
+      - id: b2
+        seq: 2
+        title: 营销与内容增长
+        code: B2
+        desc: 营销技能栈、营销文优化 SOP、诊断报告、分发/选品/获客、自动化和发布前审核
+        depth: standard
+        aiTier: delegate
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/business/b2-营销技能.md
+          - content/sources/business/b2-营销文优化SOP.md
+          - content/sources/business/b2-SOP-1.2.md
+          - content/sources/business/b2-诊断报告模版.md
+          - content/sources/business/b2-分发选品获客.md
+          - content/sources/business/b2-营销代码投资.md
+      - id: b3
+        seq: 3
+        title: 销售与创业路径
+        code: B3
+        desc: 销售五项沟通能力、销售硬实力与岗位选型、教培销售进阶、教育行业角色匹配、创业潜质与路径
+        depth: standard
+        aiTier: human
+        weight: 1
+        passScore: 80
+        quizDrawSize: 10
+        contentStatus: full
+        sourceRefs:
+          - content/sources/business/b3-和销售的关系.md
+          - content/sources/business/b3-如何向教培销售进阶.md
+          - content/sources/business/b3-未来路径选择.md

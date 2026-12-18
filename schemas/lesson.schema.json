@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://growth-learning-path.local/schemas/lesson.schema.json",
+  "title": "GrowthLearningLesson",
+  "description": "单模块课程内容契约：nodes / questions / subjectives / tasks / glossary / manual。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["module", "manual", "nodes", "questions", "subjectives", "tasks", "glossary"],
+  "properties": {
+    "module": { "type": "string", "pattern": "^[a-z][0-9]{1,2}$" },
+    "manual": {
+      "type": "string",
+      "minLength": 80,
+      "description": "Agent 手册摘要（Markdown，≥8 行）"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/node" }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/question" }
+    },
+    "subjectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/subjective" }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/task" }
+    },
+    "glossary": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/glossaryItem" }
+    }
+  },
+  "definitions": {
+    "aiTier": { "enum": ["delegate", "collaborate", "human"] },
+    "aiRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aiDoes", "humanMust", "verify", "prompt"],
+      "properties": {
+        "aiDoes": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "humanMust": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "verify": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "prompt": { "type": "string", "minLength": 10 }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "seq", "title", "durationMin", "content", "aiRole"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][0-9]{1,2}-n[0-9]{1,2}$" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "durationMin": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "content": { "type": "string", "minLength": 20 },
+        "humanGuide": {
+          "type": "string",
+          "minLength": 20,
+          "description": "当前节点人工必须掌握部分的拓展讲解（Markdown），学习页展示在「本节点人必须掌握」卡中"
+        },
+        "aiTier": { "$ref": "#/definitions/aiTier" },
+        "aiRole": { "$ref": "#/definitions/aiRole" },
+        "sourceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "difficulty",
+        "stem",
+        "options",
+        "answer",
+        "explanation",
+        "aiTier"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][0-9]{1,2}-q[0-9]{1,3}$" },
+        "type": { "enum": ["single", "multiple", "boolean"] },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "stem": { "type": "string", "minLength": 4 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "answer": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "explanation": { "type": "string", "minLength": 4 },
+        "aiTier": { "$ref": "#/definitions/aiTier" },
+        "isEnglish": { "type": "boolean" },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^[a-z][0-9]{1,2}-n[0-9]{1,2}$",
+          "description": "所属学习节点（学习页本节小测按此抽题）"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "boolean" } }, "required": ["type"] },
+          "then": { "properties": { "options": { "minItems": 2, "maxItems": 2 } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "single" } }, "required": ["type"] },
+          "then": { "properties": { "answer": { "minItems": 1, "maxItems": 1 } } }
+        }
+      ]
+    },
+    "subjective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "mode", "title", "scenario", "points", "reference", "aiAssist"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][0-9]{1,2}-s[0-9]{1,2}$" },
+        "mode": { "enum": ["text", "voice", "dialog"] },
+        "title": { "type": "string", "minLength": 1 },
+        "scenario": { "type": "string", "minLength": 10 },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "reference": { "type": "string", "minLength": 10 },
+        "aiAssist": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["canDo", "cannotDo"],
+          "properties": {
+            "canDo": { "type": "string", "minLength": 2 },
+            "cannotDo": { "type": "string", "minLength": 2 }
+          }
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "mode",
+        "title",
+        "desc",
+        "deliverables",
+        "evaluateHint",
+        "aiWorkflow",
+        "humanCheck"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][0-9]{1,2}-t[0-9]{1,2}$" },
+        "mode": { "enum": ["deliverable", "practice", "experiment"] },
+        "title": { "type": "string", "minLength": 1 },
+        "desc": { "type": "string", "minLength": 10 },
+        "deliverables": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evaluateHint": { "type": "string", "minLength": 6 },
+        "aiWorkflow": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "humanCheck": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "glossaryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en", "cn", "meaning"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][0-9]{1,2}-g[0-9]{1,2}$" },
+        "en": { "type": "string", "minLength": 1 },
+        "cn": { "type": "string", "minLength": 1 },
+        "meaning": { "type": "string", "minLength": 4 }
+      }
+    }
+  }
+}

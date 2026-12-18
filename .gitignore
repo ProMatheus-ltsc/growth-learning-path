@@ -1,0 +1,12 @@
+node_modules/
+.vite/
+dist/
+coverage/
+playwright-report/
+test-results/
+public/content/growth/
+content-pack.json
+.env
+.env.*
+.DS_Store
+*.tsbuildinfo

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>统一外观预览 · @shared/core 应用壳（PRJ-2026-035）</title>
+<style>
+  :root {
+    --bg: #f8fafc; --panel: #ffffff; --line: #e2e8f0; --ink: #0f172a; --muted: #64748b;
+    --primary: #2563eb; --primary-soft: #eff6ff; --ok: #059669; --warn: #b45309; --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+  .lead { margin-bottom: 28px; }
+  .lead h1 { margin: 0 0 6px; font-size: 24px; }
+  .lead p { margin: 0; color: var(--muted); }
+  .tag { display: inline-block; margin-bottom: 10px; padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; }
+  .section { margin-top: 32px; }
+  .section h2 { margin: 0 0 12px; font-size: 17px; }
+  .section .hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+
+  /* 桌面壳 */
+  .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
+  .frame-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #f1f5f9; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+  .dot.r { background: #fca5a5; } .dot.y { background: #fcd34d; } .dot.g { background: #86efac; }
+  .frame-url { margin-left: 8px; color: var(--muted); font-size: 12px; }
+  .shell { display: flex; min-height: 430px; }
+  .sidebar { display: flex; flex-direction: column; width: 232px; border-right: 1px solid var(--line); background: #fff; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line); }
+  .brand-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; }
+  .brand-name { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .brand-sub { color: var(--muted); font-size: 11px; }
+  .search { margin: 10px 12px 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+  .search kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 11px; color: var(--muted); background: #f8fafc; }
+  .nav { padding: 8px; display: grid; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #334155; text-decoration: none; font-size: 13px; }
+  .nav a svg { width: 17px; height: 17px; flex: none; }
+  .nav a.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav a:hover { background: #f1f5f9; }
+  .sidebar-foot { margin-top: auto; padding: 10px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .collapse-btn { margin-left: auto; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 2px 7px; color: var(--muted); cursor: default; }
+  .main { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+  .main-head { padding: 16px 20px; border-bottom: 1px solid var(--line); background: #fff; display: flex; align-items: center; gap: 10px; }
+  .main-head h3 { margin: 0; font-size: 15px; }
+  .crumb { color: var(--muted); font-size: 12px; }
+  .main-body { padding: 18px 20px; display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .card h4 { margin: 0 0 4px; font-size: 13px; }
+  .card p { margin: 0; color: var(--muted); font-size: 12px; }
+  .metric { font-size: 24px; font-weight: 700; color: var(--primary); }
+  .bars { grid-column: 1 / -1; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .bar-row { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+  .foot { margin-top: auto; padding: 10px 20px; border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; text-align: center; }
+
+  /* 折叠态 + 移动端 */
+  .grid2 { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+  .mini { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+  .mini-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: #f1f5f9; color: var(--muted); font-size: 11px; }
+  .collapsed { display: flex; flex-direction: column; width: 64px; min-height: 300px; border-right: 1px solid var(--line); background: #fff; }
+  .collapsed .brand { justify-content: center; padding: 12px 0; }
+  .collapsed .nav a { justify-content: center; padding: 9px 0; }
+  .collapsed .nav a span { display: none; }
+  .collapsed .sidebar-foot { justify-content: center; font-size: 10px; }
+  .phone { width: 300px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); }
+  .phone-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .hamburger { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+  .phone-title { font-size: 13px; font-weight: 700; }
+  .drawer-wrap { position: relative; height: 300px; background: #f8fafc; }
+  .scrim { position: absolute; inset: 0; background: rgba(15, 23, 42, .35); }
+  .drawer { position: absolute; top: 0; left: 0; bottom: 0; width: 216px; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .drawer .nav a { font-size: 13px; }
+  .drawer-close { margin-left: auto; margin-right: 10px; color: var(--muted); }
+  .touch-note { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 11px; margin-right: 6px; }
+
+  /* 组件样例 */
+  .specimens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .toast { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #a7f3d0; background: #ecfdf5; border-radius: 10px; font-size: 13px; }
+  .toast.err { border-color: #fecaca; background: #fef2f2; }
+  .toast b { display: block; font-size: 13px; }
+  .toast small { color: var(--muted); }
+  .dialog { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; box-shadow: 0 16px 40px rgba(15, 23, 42, .12); }
+  .dialog h4 { margin: 0 0 6px; font-size: 14px; }
+  .dialog p { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .btn { border: 1px solid var(--line); background: #fff; color: #334155; border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+  .btn.danger { border-color: #fca5a5; background: var(--danger); color: #fff; }
+  .spinner-wrap, .empty-wrap { border: 1px dashed var(--line); border-radius: 10px; background: #fff; padding: 22px; display: grid; place-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #dbeafe; border-top-color: var(--primary); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-icon { width: 34px; height: 34px; border-radius: 10px; border: 1px dashed #cbd5e1; display: grid; place-items: center; color: #94a3b8; }
+  .note { margin-top: 28px; padding: 12px 14px; border: 1px solid #e2e8f0; border-left: 4px solid var(--primary); border-radius: 8px; background: #fff; color: var(--muted); font-size: 12px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .specimens { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="lead">
+    <span class="tag">PRJ-2026-035 · S2 Demo</span>
+    <h1>站点统一外观：@shared/core 应用壳预览</h1>
+    <p>静态预览，用于确认改造目标：侧边栏壳、移动抽屉与四类反馈组件；实现于 S5，本页不含真实学习数据。</p>
+  </header>
+
+  <section class="section">
+    <h2>1. 桌面统一壳（替换现有顶部导航）</h2>
+    <p class="hint">固定左侧边栏 + 内容区；导航 6 个入口与现有 12 条路由一一对应；折叠状态记忆到 localStorage。</p>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">growth-learning-path.io.alibaba-inc.com/#/stats</span></div>
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-icon">成长</div>
+            <div>
+              <div class="brand-name">AI 时代成长学习路径</div>
+              <div class="brand-sub">六课题 · 23 模块</div>
+            </div>
+          </div>
+          <div class="search"><span>搜索导航…</span><kbd>Ctrl K</kbd></div>
+          <nav class="nav" aria-label="主导航">
+            <a href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>首页</span></a>
+            <a href="#/ai-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg><span>AI 地图</span></a>
+            <a href="#/toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>工具箱</span></a>
+            <a href="#/glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h7M8 11h7"/></svg><span>术语库</span></a>
+            <a class="active" href="#/stats" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg><span>学习统计</span></a>
+            <a href="#/settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.5L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.3-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.5-2-1.5c.1-.3.1-.7.1-1z"/></svg><span>设置</span></a>
+          </nav>
+          <div class="sidebar-foot"><span>内网 BUC 登录</span><button class="collapse-btn" type="button">⟨ 折叠</button></div>
+        </aside>
+        <div class="main">
+          <div class="main-head"><h3>学习统计</h3><span class="crumb">首页 / 学习统计</span></div>
+          <div class="main-body">
+            <div class="card"><h4>累计学习</h4><div class="metric">12.5h</div><p>本周 +2.1h</p></div>
+            <div class="card"><h4>已达标模块</h4><div class="metric">7 / 23</div><p>较上周 +2</p></div>
+            <div class="card"><h4>连续打卡</h4><div class="metric">9 天</div><p>最佳 14 天</p></div>
+            <div class="bars">
+              <h4>六维雷达（示意）</h4>
+              <div class="bar-row"><span>覆盖</span><div class="bar"><i style="width:62%"></i></div><span>62%</span></div>
+              <div class="bar-row"><span>测验</span><div class="bar"><i style="width:74%"></i></div><span>74%</span></div>
+              <div class="bar-row"><span>练习</span><div class="bar"><i style="width:48%"></i></div><span>48%</span></div>
+              <div class="bar-row"><span>任务</span><div class="bar"><i style="width:55%"></i></div><span>55%</span></div>
+              <div class="bar-row"><span>坚持</span><div class="bar"><i style="width:66%"></i></div><span>66%</span></div>
+              <div class="bar-row"><span>深度</span><div class="bar"><i style="width:41%"></i></div><span>41%</span></div>
+            </div>
+          </div>
+          <div class="foot">本站内容仅用于教育学习，不构成投资建议、心理治疗或法律意见；不提供具体买卖指令，也不替代你的独立判断。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. 折叠态与移动端抽屉</h2>
+    <p class="hint">桌面折叠为 64px 图标栏；小于 lg 断点侧边栏收起为抽屉（Esc 关闭、焦点回归汉堡按钮、touch-target）。</p>
+    <div class="grid2">
+      <div class="mini">
+        <div class="mini-bar">桌面折叠态 · 仅图标 + tooltip</div>
+        <div style="display:flex">
+          <div class="collapsed">
+            <div class="brand"><div class="brand-icon">成长</div></div>
+            <nav class="nav" aria-label="折叠导航">
+              <a href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>首页</span></a>
+              <a href="#/ai-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/></svg><span>AI 地图</span></a>
+              <a href="#/toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>工具箱</span></a>
+              <a href="#/glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/></svg><span>术语库</span></a>
+              <a class="active" href="#/stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg><span>学习统计</span></a>
+              <a href="#/settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/></svg><span>设置</span></a>
+            </nav>
+          </div>
+          <div style="flex:1;padding:14px;color:var(--muted);font-size:12px">内容区占满剩余宽度，图标悬停显示名称。</div>
+        </div>
+      </div>
+      <div>
+        <div class="phone">
+          <div class="phone-bar">
+            <span class="hamburger" aria-label="打开导航"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+            <span class="phone-title">AI 时代成长学习路径</span>
+          </div>
+          <div class="drawer-wrap">
+            <div class="scrim"></div>
+            <aside class="drawer">
+              <div class="brand"><div class="brand-icon">成长</div><div><div class="brand-name">学习路径</div><div class="brand-sub">六课题 · 23 模块</div></div><span class="drawer-close">✕</span></div>
+              <nav class="nav" aria-label="抽屉导航">
+                <a href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>首页</span></a>
+                <a href="#/ai-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/></svg><span>AI 地图</span></a>
+                <a href="#/toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/></svg><span>工具箱</span></a>
+                <a class="active" href="#/stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg><span>学习统计</span></a>
+                <a href="#/settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/></svg><span>设置</span></a>
+              </nav>
+            </aside>
+          </div>
+        </div>
+        <p class="touch-note"><span class="pill">44px 触控</span><span class="pill">Esc 关闭</span><span class="pill">滚动锁定</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. 反馈组件样例</h2>
+    <p class="hint">来自 @shared/core：Toast、ConfirmDialog、LoadingSpinner、EmptyState；替换现有自建纯文本提示。</p>
+    <div class="specimens">
+      <div class="toast"><span>✓</span><div><b>已导出进度 JSON</b><small>growth-progress-20261214.json · 6 张表</small></div></div>
+      <div class="toast err"><span>!</span><div><b>导入失败：schemaVersion 不匹配</b><small>现有数据未变更，请选择本站导出的文件</small></div></div>
+      <div class="dialog">
+        <h4>确认重置学习数据？</h4>
+        <p>将清空测验、主观题、任务与打卡记录，保留路径等设置；操作不可撤销，建议先导出备份。</p>
+        <div class="actions"><button class="btn" type="button">取消</button><button class="btn danger" type="button">确认重置</button></div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="spinner-wrap"><div class="spinner"></div><span>正在加载课程模块…</span></div>
+        <div class="empty-wrap"><div class="empty-icon">◌</div><b style="color:#334155">还没有学习记录</b><span>完成一次测验后，这里会显示统计与打卡。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">说明：本页为 S2 静态预览（目标形态），S5 将在站点内以 @shared/core Layout + 组件实现；示例数据为脱敏演示数据。</p>
+</div>
+</body>
+</html>

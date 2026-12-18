@@ -1,0 +1,34 @@
+{
+  "projectId": "PRJ-2026-036",
+  "stage": "S8",
+  "allowedFiles": [
+    "skills/",
+    "agents/",
+    "templates/",
+    "scripts/",
+    "config/",
+    "schemas/",
+    "tests/",
+    ".claude/",
+    ".claude-plugin/",
+    ".qoder-plugin/",
+    ".qoder/skills/",
+    ".qoder/agents/",
+    "AGENTS.md",
+    "README.md"
+  ],
+  "targetRepo": "/Users/liyunfei/IdeaProjects/growth-learning-path",
+  "baseBranch": "main",
+  "qualityExtensions": [
+    "outcome",
+    "depth",
+    "slice",
+    "evidence",
+    "preflight",
+    "replay",
+    "conversation",
+    "scan-scope"
+  ],
+  "completedAt": "2026-12-15 17:20:02",
+  "completed": true
+}

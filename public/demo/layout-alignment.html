@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>布局对齐预览 · quant-learning-path 同构布局（PRJ-2026-036）</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --panel: #ffffff; --line: #e2e8f0; --ink: #1e293b; --muted: #64748b;
+    --primary: #2563eb; --primary-soft: #eff6ff; --ok: #059669; --warn: #b45309; --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8fafc; color: var(--ink); font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 32px 20px 64px; }
+  .lead { margin-bottom: 28px; }
+  .lead h1 { margin: 0 0 6px; font-size: 24px; }
+  .lead p { margin: 0; color: var(--muted); }
+  .tag { display: inline-block; margin-bottom: 10px; padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; }
+  .section { margin-top: 32px; }
+  .section h2 { margin: 0 0 12px; font-size: 17px; }
+  .section .hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+
+  /* 应用壳 frame */
+  .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
+  .frame-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #f1f5f9; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+  .dot.r { background: #fca5a5; } .dot.y { background: #fcd34d; } .dot.g { background: #86efac; }
+  .frame-url { margin-left: 8px; color: var(--muted); font-size: 12px; }
+  .shell { display: flex; min-height: 640px; }
+
+  /* 分组侧边栏 */
+  .sidebar { display: flex; flex-direction: column; width: 236px; flex: none; border-right: 1px solid var(--line); background: #fff; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line); }
+  .brand-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; font-size: 12px; }
+  .brand-name { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .brand-sub { color: var(--muted); font-size: 11px; }
+  .nav { padding: 8px; display: grid; gap: 2px; overflow-y: auto; }
+  .nav-single, .nav-group-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; color: #334155; text-decoration: none; font-size: 13px; background: transparent; border: 0; cursor: pointer; text-align: left; font-family: inherit; }
+  .nav-single svg, .nav-group-head svg.ic { width: 17px; height: 17px; flex: none; }
+  .nav-single:hover, .nav-group-head:hover { background: #f1f5f9; }
+  .nav-single.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-group { display: grid; gap: 1px; }
+  .nav-group-head .label { flex: 1; min-width: 0; font-weight: 600; }
+  .nav-group-head .chevron { width: 14px; height: 14px; color: #94a3b8; transition: transform .15s; }
+  .nav-group.open .nav-group-head .chevron { transform: rotate(90deg); }
+  .nav-children { display: none; margin: 0 0 4px 10px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .nav-group.open .nav-children { display: grid; gap: 1px; }
+  .nav-child { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; color: #475569; text-decoration: none; font-size: 12.5px; line-height: 1.35; }
+  .nav-child svg { width: 13px; height: 13px; flex: none; color: #94a3b8; }
+  .nav-child:hover { background: #f8fafc; }
+  .nav-child.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-child.active svg { color: var(--primary); }
+  .nav-sep { margin: 6px 10px; border-top: 1px solid var(--line); }
+  .sidebar-foot { margin-top: auto; padding: 10px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .collapse-btn { margin-left: auto; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 2px 7px; color: var(--muted); cursor: default; font-size: 11px; }
+
+  /* 主内容区：body bg-slate-100 text-slate-800 + 容器 */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+  .subject-tint { --sc: var(--primary); }
+  .container { width: 100%; max-width: 896px; margin: 0 auto; padding: 24px 16px; }
+
+  /* 卡片与通用样式（对齐 quant index.css） */
+  .card { border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+  .crumb { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+  .crumb a { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--primary); }
+  .crumb .sep { color: #cbd5e1; }
+  .crumb .cur { color: #334155; }
+
+  .module-head { margin-bottom: 16px; overflow: hidden; }
+  .module-head-top { display: flex; align-items: stretch; }
+  .module-head-bar { width: 6px; flex: none; background: var(--sc, #2563eb); }
+  .module-head-body { flex: 1; padding: 16px 20px; }
+  .module-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .module-title-row h1 { margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.5; }
+  .badge.blue { background: #eff6ff; color: #1d4ed8; }
+  .badge.green { background: #ecfdf5; color: #047857; }
+  .badge.slate { background: #f1f5f9; color: #475569; }
+  .badge.amber { background: #fffbeb; color: #b45309; }
+  .module-desc { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .module-code { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #94a3b8; }
+
+  .tabs { display: flex; overflow-x: auto; border-top: 1px solid #f1f5f9; padding: 0 8px; }
+  .tab { white-space: nowrap; border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 10px 16px; font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .tab:hover { color: #1e293b; border-bottom-color: #cbd5e1; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* 学页两栏：md:grid md:grid-cols-[230px_minmax(0,1fr)] md:gap-5 */
+  .learn-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; }
+  .node-index { align-self: start; position: sticky; top: 16px; padding: 8px; }
+  .node-index-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 6px; font-size: 12px; font-weight: 600; color: #94a3b8; }
+  .node-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 420px; overflow-y: auto; }
+  .node-btn { display: flex; width: 100%; align-items: flex-start; gap: 8px; border: 0; background: transparent; border-radius: 8px; padding: 6px 8px; text-align: left; font-family: inherit; font-size: 13px; color: #475569; cursor: pointer; }
+  .node-btn:hover { background: #f8fafc; }
+  .node-btn.active { background: #eff6ff; color: #1d4ed8; }
+  .node-seq { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-top: 2px; flex: none; border-radius: 999px; font-size: 10px; font-weight: 700; background: #e2e8f0; color: #64748b; }
+  .node-btn.active .node-seq { background: var(--primary); color: #fff; }
+  .node-meta { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: #94a3b8; }
+  .node-body { min-width: 0; }
+  .node-card { padding: 20px 24px; }
+  .node-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; margin-bottom: 16px; }
+  .node-head h2 { margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; }
+  .node-head .node-time { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: #94a3b8; }
+  .prev-next { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 16px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit; cursor: pointer; }
+  .btn.ghost { border: 1px solid #e2e8f0; background: #fff; color: #475569; }
+  .btn.primary { border: 0; background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  /* markdown-body 排版（示意） */
+  .markdown-body { font-size: 15px; line-height: 1.75; color: #1e293b; word-break: break-word; }
+  .markdown-body p { margin: 8px 0; }
+  .markdown-body ul { margin: 8px 0; padding-left: 22px; }
+  .markdown-body li { margin: 4px 0; }
+  .markdown-body strong { color: #0f172a; }
+
+  /* AI 协作卡 */
+  .ai-card { margin-top: 20px; border-radius: 10px; border: 1px solid #bfdbfe; background: rgba(239, 246, 255, .7); padding: 16px; display: grid; gap: 12px; }
+  .ai-card h3 { margin: 0; font-size: 15px; font-weight: 700; color: #1e40af; }
+  .ai-col h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: #334155; }
+  .ai-col ul { margin: 0; padding-left: 20px; font-size: 13px; color: #475569; }
+  .prompt-box { margin: 0; white-space: pre-wrap; background: #fff; border-radius: 8px; padding: 10px 12px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #334155; }
+  .copy-btn { justify-self: start; border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+  .foot { margin-top: auto; padding: 10px 20px; border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; text-align: center; }
+
+  /* 说明与对照 */
+  .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .legend .box { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; }
+  .legend h3 { margin: 0 0 6px; font-size: 14px; }
+  .legend ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  table.spec { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  table.spec th, table.spec td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+  table.spec th { background: #f8fafc; color: #334155; }
+  table.spec tr:last-child td { border-bottom: 0; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid #cbd5e1; }
+  .mini-phone { width: 300px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--bg); box-shadow: 0 10px 30px rgba(15, 23, 42, .08); }
+  .mini-phone-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 700; }
+  .hamburger { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+  .mini-body { padding: 12px; display: grid; gap: 10px; }
+  .mini-body .card { padding: 12px; }
+  .mini-body .node-btn { cursor: default; }
+  .mobile-demo { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+  .note { margin-top: 28px; padding: 12px 14px; border: 1px solid #e2e8f0; border-left: 4px solid var(--primary); border-radius: 8px; background: #fff; color: var(--muted); font-size: 12px; }
+  @media (max-width: 980px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+    .learn-grid { grid-template-columns: 1fr; }
+    .node-index { position: static; }
+    .legend, .mobile-demo { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="lead">
+    <span class="tag">PRJ-2026-036 · S2 Demo</span>
+    <h1>站点布局对齐 quant-learning-path：静态预览</h1>
+    <p>目标形态：分组侧边栏（课题下挂模块）+ 模块页统一外壳 ModuleChrome + 学页「节点目录 / 正文卡」两栏；实现于 S5，本页不含真实学习记录。</p>
+  </header>
+
+  <section class="section">
+    <h2>1. 桌面端目标布局（可点击节点目录切换正文）</h2>
+    <p class="hint">左侧为 Layout 分组导航（首页 + 6 个课题分组 + 5 个功能入口）；右侧为 ModuleChrome（面包屑 + 模块头卡 + 阶段链接条）包裹的学页两栏。点击左侧节点可切换右侧正文与 AI 协作卡。</p>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">growth-learning-path.io.alibaba-inc.com/#/subject/communication/module/c1/learn</span></div>
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-icon">成长</div>
+            <div>
+              <div class="brand-name">AI 时代成长学习路径</div>
+              <div class="brand-sub">六课题 · 23 模块</div>
+            </div>
+          </div>
+          <nav class="nav" aria-label="主导航">
+            <a class="nav-single" href="#/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+              <span>首页</span>
+            </a>
+
+            <div class="nav-group open">
+              <button class="nav-group-head" type="button" aria-expanded="true">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span class="label">职场沟通与谈判</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="nav-children">
+                <a class="nav-child active" href="#/subject/communication/module/c1/learn" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>① 沟通基本功与识人</span></a>
+                <a class="nav-child" href="#/subject/communication/module/c2/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>② 影响力·情商·说服</span></a>
+                <a class="nav-child" href="#/subject/communication/module/c3/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>③ 谈判与博弈</span></a>
+                <a class="nav-child" href="#/subject/communication/module/c4/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>④ 职场向上/向下/横向沟通</span></a>
+                <a class="nav-child" href="#/subject/communication/module/c5/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>⑤ 亲密关系与家庭沟通</span></a>
+              </div>
+            </div>
+
+            <div class="nav-group">
+              <button class="nav-group-head" type="button" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="label">领导力与管理</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="nav-children">
+                <a class="nav-child" href="#/subject/leadership/module/l1/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>① 领导力基本功</span></a>
+                <a class="nav-child" href="#/subject/leadership/module/l2/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>② 团队冲突与激励</span></a>
+                <a class="nav-child" href="#/subject/leadership/module/l3/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>③ 向上管理与层级进阶</span></a>
+              </div>
+            </div>
+
+            <div class="nav-group">
+              <button class="nav-group-head" type="button" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 0 1 7 7c0 3-2 4.5-2 7H7c0-2.5-2-4-2-7a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+                <span class="label">元认知与学习方法</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="nav-children">
+                <a class="nav-child" href="#/subject/metacognition/module/m1/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>① 学习·练习·多角色切换</span></a>
+                <a class="nav-child" href="#/subject/metacognition/module/m2/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>② 系统思维与复杂决策</span></a>
+                <a class="nav-child" href="#/subject/metacognition/module/m3/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>③ AI 时代核心能力</span></a>
+              </div>
+            </div>
+
+            <div class="nav-group">
+              <button class="nav-group-head" type="button" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                <span class="label">职业规划与求职</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="nav-children">
+                <a class="nav-child" href="#/subject/career/module/j1/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>① 简历与 JD 匹配</span></a>
+                <a class="nav-child" href="#/subject/career/module/j2/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>② 市场分析与岗位选择</span></a>
+                <a class="nav-child" href="#/subject/career/module/j3/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>③ 面试题库与实战</span></a>
+                <a class="nav-child" href="#/subject/career/module/j4/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>④ 能力评估与学习安排</span></a>
+              </div>
+            </div>
+
+            <div class="nav-group">
+              <button class="nav-group-head" type="button" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                <span class="label">投资理财的非量化部分</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="nav-children">
+                <a class="nav-child" href="#/subject/investing/module/i1/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>① 投资体系与自我认知</span></a>
+                <a class="nav-child" href="#/subject/investing/module/i2/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>② 期权与可转债</span></a>
+                <a class="nav-child" href="#/subject/investing/module/i3/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>③ 美股与全球配置</span></a>
+                <a class="nav-child" href="#/subject/investing/module/i4/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>④ 财务规划与副业</span></a>
+              </div>
+            </div>
+
+            <div class="nav-group">
+              <button class="nav-group-head" type="button" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                <span class="label">家庭与个人成长</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="nav-children">
+                <a class="nav-child" href="#/subject/family/module/f1/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>① 家庭管理与沟通</span></a>
+                <a class="nav-child" href="#/subject/family/module/f2/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>② 夫妻关系与原生家庭</span></a>
+                <a class="nav-child" href="#/subject/family/module/f3/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>③ 婚恋案例与决策</span></a>
+                <a class="nav-child" href="#/subject/family/module/f4/learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg><span>④ 个人成长与副业营销</span></a>
+              </div>
+            </div>
+
+            <div class="nav-sep"></div>
+
+            <a class="nav-single" href="#/ai-map">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+              <span>AI 地图</span>
+            </a>
+            <a class="nav-single" href="#/toolbox">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>工具箱</span>
+            </a>
+            <a class="nav-single" href="#/glossary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h7M8 11h7"/></svg>
+              <span>术语库</span>
+            </a>
+            <a class="nav-single" href="#/stats">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg>
+              <span>学习统计</span>
+            </a>
+            <a class="nav-single" href="#/settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.5L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.3-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.5-2-1.5c.1-.3.1-.7.1-1z"/></svg>
+              <span>设置</span>
+            </a>
+          </nav>
+          <div class="sidebar-foot"><span>内网 BUC 登录</span><button class="collapse-btn" type="button">⟨ 折叠</button></div>
+        </aside>
+
+        <div class="main">
+          <div class="subject-tint container">
+            <!-- 面包屑 -->
+            <div class="crumb">
+              <a href="#/subject/communication">← 职场沟通与谈判</a>
+              <span class="sep">/</span>
+              <span class="cur">模块 1</span>
+            </div>
+
+            <!-- 模块头卡（ModuleChrome） -->
+            <div class="card module-head">
+              <div class="module-head-top">
+                <div class="module-head-bar"></div>
+                <div class="module-head-body">
+                  <div class="module-title-row">
+                    <h1>1. 沟通基本功与识人</h1>
+                    <span class="badge blue">深度 deep</span>
+                    <span class="badge green">AI 协作 collaborate</span>
+                    <span class="badge slate">权重 1.5</span>
+                    <span class="badge slate">及格 80 分</span>
+                    <!-- contentStatus=draft 时显示「草稿」徽标；c1 为 full 不显示 -->
+                  </div>
+                  <p class="module-desc">加分句/减分句/暂停话术、识人四型与沟通改善优先级</p>
+                  <p class="module-code">C1</p>
+                </div>
+              </div>
+              <nav class="tabs" aria-label="模块阶段链接条">
+                <button class="tab active" type="button" data-tab="learn">📖 学·内容</button>
+                <button class="tab" type="button" data-tab="quiz">✍️ 练·客观题</button>
+                <button class="tab" type="button" data-tab="subjective">🗣️ 考·主观题</button>
+                <button class="tab" type="button" data-tab="task">🛠️ 做·任务</button>
+                <button class="tab" type="button" data-tab="milestone">🏁 里程碑</button>
+              </nav>
+            </div>
+
+            <!-- 学页两栏 -->
+            <div class="learn-grid">
+              <aside class="card node-index" aria-label="节点目录">
+                <div class="node-index-head">
+                  <span id="node-counter">节点 1/8</span>
+                </div>
+                <ul class="node-list" id="node-list"></ul>
+              </aside>
+
+              <div class="node-body">
+                <div class="card node-card">
+                  <div class="node-head">
+                    <div>
+                      <h2 id="node-title">1. 沟通问题自诊：三张清单</h2>
+                      <span class="node-time" id="node-time">预计 12 分钟</span>
+                    </div>
+                  </div>
+                  <div class="markdown-body" id="node-content"></div>
+                  <div class="ai-card" data-testid="ai-card">
+                    <h3>AI 协作卡</h3>
+                    <div class="ai-col"><h4>AI 能做什么</h4><ul id="ai-does"></ul></div>
+                    <div class="ai-col"><h4>人必须做什么</h4><ul id="human-must"></ul></div>
+                    <div class="ai-col"><h4>如何验证</h4><ul id="ai-verify"></ul></div>
+                    <div class="ai-col">
+                      <h4>复现提示词</h4>
+                      <pre class="prompt-box" id="ai-prompt"></pre>
+                      <button class="copy-btn" type="button" onclick="copyPrompt()">复制提示词</button>
+                    </div>
+                  </div>
+                  <div class="prev-next">
+                    <button class="btn ghost" id="prev-btn" type="button">← 上一节点</button>
+                    <button class="btn primary" id="next-btn" type="button">下一节点 →</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="foot" data-testid="site-disclaimer">本站内容仅用于教育学习，不构成投资建议、心理治疗或法律意见；不提供具体买卖指令，也不替代你的独立判断。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. 视觉基线与页面容器</h2>
+    <p class="hint">src/index.css 增加 body 底色与 .card / subject-tint / .markdown-body；各页主容器居中最大宽度与 quant 对齐。</p>
+    <div class="legend">
+      <div class="box">
+        <h3>基础样式 token</h3>
+        <ul>
+          <li><span class="swatch" style="background:#f1f5f9"></span>body：bg-slate-100（#f1f5f9）+ text-slate-800</li>
+          <li><span class="swatch" style="background:#ffffff"></span>.card：rounded-xl + border-slate-200 + bg-white + shadow-sm</li>
+          <li><span class="swatch" style="background:#2563eb"></span>.subject-tint：--sc 主色变量（背景条/高亮/描边）</li>
+          <li><span class="swatch" style="background:#0f172a"></span>.markdown-body：15px/行高 1.75，标题/列表/表格/代码块排版</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>页面容器宽度</h3>
+        <table class="spec">
+          <tr><th>页面</th><th>容器</th></tr>
+          <tr><td>首页 / 课题页 / 模块五页 / AI 地图 / 工具箱 / 术语库</td><td>mx-auto max-w-4xl px-4 py-6</td></tr>
+          <tr><td>学习统计</td><td>mx-auto max-w-3xl px-4 py-6</td></tr>
+          <tr><td>设置</td><td>mx-auto max-w-2xl px-4 py-6</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. 窄屏（&lt; md）单列降级</h2>
+    <p class="hint">小于 md 断点时节点目录与正文单列堆叠，阶段链接条横向可滚动，无横向页面溢出。</p>
+    <div class="mobile-demo">
+      <div class="mini-phone">
+        <div class="mini-phone-bar">
+          <span class="hamburger" aria-label="打开导航">☰</span>
+          <span>AI 时代成长学习路径</span>
+        </div>
+        <div class="mini-body">
+          <div class="card">
+            <div class="module-title-row"><h1 style="font-size:15px;margin:0">1. 沟通基本功与识人</h1><span class="badge blue">深度 deep</span><span class="badge slate">及格 80 分</span></div>
+            <div class="tabs" style="border-top:0;padding:0;margin-top:8px">
+              <button class="tab active" type="button" style="padding:6px 10px">📖 学·内容</button>
+              <button class="tab" type="button" style="padding:6px 10px">✍️ 练·客观题</button>
+              <button class="tab" type="button" style="padding:6px 10px">🗣️ 考·主观题</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="node-index-head" style="padding:0 0 4px"><span>节点 1/8</span></div>
+            <button class="node-btn active" type="button"><span class="node-seq">1</span><span><span>沟通问题自诊：三张清单</span><span class="node-meta">12 分钟</span></span></button>
+            <button class="node-btn" type="button"><span class="node-seq">2</span><span><span>加分句：让对方防御先降一格</span><span class="node-meta">15 分钟</span></span></button>
+          </div>
+          <div class="card">
+            <h2 style="font-size:15px;margin:0 0 4px">1. 沟通问题自诊：三张清单</h2>
+            <p style="margin:6px 0;color:var(--muted);font-size:12px">先写下最近三次让你不舒服的对话，分别标注“事实/评价/请求”是否齐全……</p>
+            <div class="ai-card" style="padding:10px"><h3 style="font-size:13px">AI 协作卡</h3><p style="margin:0;font-size:12px;color:var(--muted)">AI 能做什么 / 人必须做什么 / 如何验证 / 复现提示词</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="box legend" style="display:block">
+        <h3>实现要点（S5）</h3>
+        <ul>
+          <li>分组导航数据来自 <code>loadCurriculum()</code>，不硬编码模块列表；保留 <code>storageKey="growth-nav"</code> 与 <code>user={null}</code>。</li>
+          <li>ModuleChrome 统一提供面包屑、模块头卡与 5 个阶段链接，五个阶段页移除各自 StageNav。</li>
+          <li>学页保留 <code>data-testid="ai-card"</code>、复制提示词；不新增节点已读持久化或掌握度功能（S1 outOfScope）。</li>
+          <li>既有 12 条 HashRouter 路由、<code>content/**</code> 与进度 schema 均不变。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">说明：本页为 S2 静态预览（目标形态），示例内容取自站点既有 c1 模块；S5 将在站点内以 @shared/core Layout + ModuleChrome + 学页两栏实现。分组展开/折叠与节点目录点击为本页演示交互。</p>
+</div>
+
+<script>
+  const NODES = [
+    {
+      seq: 1, title: '沟通问题自诊：三张清单', min: 12,
+      body: '<p>先写下最近三次让你不舒服的对话，分别标注“事实/评价/请求”是否齐全。<br>用“当前问题清单 → 整体改善清单 → 优先级清单”三步定位最该先改的一项；<br>判断优先级看“出现频率 × 造成代价”，不要一次改完所有场景。</p>',
+      aiDoes: ['把三条对话改写为“事实 + 影响 + 请求”的完成句', '按出现频率与造成代价给问题排序'],
+      humanMust: ['现场识别对方情绪与关系风险', '决定当下沟通还是换时间再谈'],
+      verify: ['每条改写句不含评价性形容词', '每条请求都能在 1 分钟内说清'],
+      prompt: '把下面三条对话改写为“事实 + 影响 + 请求”三句，不添加评价词，\n并按“频率 × 代价”给出优先级排序，说明排序理由：\n{{dialogues}}'
+    },
+    {
+      seq: 2, title: '加分句：让对方防御先降一格', min: 15,
+      body: '<p>加分句不是讨好，而是先让对方确认“你没在否定我”。五类打法：<br>接住立场与出发点、先复述再表达不同意见、建立共同目标、认可对方合理部分、<br>对批评与不满先灭火再谈事实。关键动作是先给理解，再给信息。</p>',
+      aiDoes: ['针对同一诉求生成三种语气的加分句（含蓄、中性、直接）', '检查候选句中是否混入评价词或绝对化表达'],
+      humanMust: ['判断此刻对方更需要被理解还是被推进', '决定在公开场合还是私下使用哪一句'],
+      verify: ['每句都能指出它接住的是立场、共同目标还是合理部分', '三句读出来不超过 20 秒且不像背台词'],
+      prompt: '场景：{{scene}}。请生成三版“先接住对方”的加分句（含蓄/中性/直接），\n每句后面标注它属于五类中的哪一类，并标出可能触发防御的词：\n{{constraints}}'
+    },
+    {
+      seq: 3, title: '减分句：复盘时最该敏感的雷区', min: 12,
+      body: '<p>减分句的共同点是把“事”推到“人”：否定立场、贴标签、抢话打断、<br>把个人观点说成“大家都这么觉得”、用“你应该/你必须”强压。<br>识别雷区句的价值在于：先做到“少说错”，再谈“说得好”。</p>',
+      aiDoes: ['从一段对话记录里标出疑似减分句并说明触发的防御反应', '给出等价的、只描述事实与请求的替换句'],
+      humanMust: ['判断哪一句是对方真正的雷点（与其在意点有关）', '在当场及时收口，而不是事后才想起'],
+      verify: ['替换句里不出现“总是、根本、必须、大家都”这类词', '替换句能明确指出下一步动作与时间'],
+      prompt: '下面是对话记录。请逐句标注“加分句/减分句/中性”，\n对减分句给出只含事实与请求的替换句，并说明它踩到了哪类雷区：\n{{transcript}}'
+    },
+    {
+      seq: 4, title: '暂停话术：情绪升温时的刹车', min: 14,
+      body: '<p>真正要练的是“知道什么时候闭嘴”。信号：叹气、长时间沉默、眼神发散、<br>脸绷紧、语速突然加快或变冷。暂停三步：先命名情绪、再约定时间与条件、<br>最后给双方一个可选择的台阶；会议场景把局拉回“问题管理”。</p>',
+      aiDoes: ['生成不同关系距离下的暂停句候选（家人、同事、上下级）', '把“改天再聊”改写成带具体时间与议题的约定'],
+      humanMust: ['现场读出对方是否已经进入防御或情绪劫持', '在情绪最高点果断停下，不用话术硬推'],
+      verify: ['暂停句里明确“先停”“何时再谈”“谈什么”三件事', '停顿之后不追加任何结论或指责'],
+      prompt: '场景：{{scene}}。对方已经出现叹气与沉默。请给出三句暂停话术，\n分别用于：自我状态不对、对方快崩、会议场合；每句包含停止、时间、议题三要素：\n{{context}}'
+    },
+    {
+      seq: 5, title: '识人四型：先判断对象再选表达', min: 15,
+      body: '<p>把对象粗分为结果型、关系型、分析型、表达型，先看他/她在压力下的第一反应。<br>结果型少铺垫多讲重点；关系型先接感受；分析型讲依据与结构；<br>表达型给舞台再收束。判断依据：语速、事实与感受的偏好、直接与委婉、面子与效率、防御与讨论。</p>',
+      aiDoes: ['依据一段对话样例给出对象类型的初判与依据', '针对每种类型生成一句开场白与一条禁忌表达'],
+      humanMust: ['现场校准判断，避免一次表现就贴死标签', '决定信息密度与表达顺序'],
+      verify: ['类型判断至少给出两条行为证据', '开场白与禁忌句都能对应到具体观察点'],
+      prompt: '下面是一次对话片段。请判断对方更接近结果型/关系型/分析型/表达型中的哪一种，\n给出两条行为证据，并写出适配的开场白与一句禁忌表达：\n{{dialogues}}'
+    },
+    {
+      seq: 6, title: '识人的边界与观察法', min: 15,
+      body: '<p>识人有三条边界：不贴死标签、不能替代制度与流程、与自我认识强相关。<br>观察方法：看行为稳定性（顺利/挫折/对上/对下至少 3–5 个场景）、<br>听他如何评价别人、看他如何处理对自己不利的事实、问对问题而不是自己猜。</p>',
+      aiDoes: ['把观察记录整理成“印象 → 分类 → 经验 → 策略”四段笔记', '生成一组不冒犯的提问清单用于了解对方动力与风险偏好'],
+      humanMust: ['判断哪些结论只是投射，哪些有多个场景支撑', '决定是否需要在流程上增加检查与交叉验证'],
+      verify: ['每条判断都有至少两个场景的行为证据', '笔记里不出现人格定性词，只描述行为与情境'],
+      prompt: '下面是我对某位合作者的观察记录。请按“印象 → 分类 → 经验 → 策略”整理，\n标出证据不足的结论，并给出三种可以直接问对方的问题：\n{{notes}}'
+    },
+    {
+      seq: 7, title: '新回路训练：一周只练一个最小动作', min: 12,
+      body: '<p>知道和会用之间差训练。别一次换整套风格：先找最容易失控的场景，<br>只练一个最小动作（先停、先复述、先说感受、先说需求不翻旧账），<br>先在低压场景练熟，再带去高压场景；别扭是新反应进入系统的正常阶段。</p>',
+      aiDoes: ['把“表达感受而不是指责”翻译成五句可以直接说出口的句子', '设计一周最小动作打卡表与触发点记录'],
+      humanMust: ['选定本周唯一要练的动作并真实使用', '在情绪上来时执行“先停 1 秒”'],
+      verify: ['本周只出现一个训练动作，没有同时改三项', '打卡表记录了触发点、旧反应与是否用出新动作'],
+      prompt: '我最容易失控的场景是：{{scene}}。旧反应是：{{oldReaction}}。\n请帮我把它替换成一个最小动作，并给出五句可直接说出口的句子与一周打卡表：\n{{details}}'
+    },
+    {
+      seq: 8, title: '复盘机制：三行复盘与整体改善表', min: 12,
+      body: '<p>每次重要对话后写三行：今天的加分句、今天的减分句、一个该暂停却没停的点。<br>整体改善用结构表看八个维度（立场、逻辑、原则、情绪承接、节奏、风险处理、<br>语言风格、关注重点），结论只有一句：先共情一句，再讲立场。</p>',
+      aiDoes: ['把三行复盘扩写成可执行的下一周训练建议', '按八个维度生成个人改善表并标出最该先改的一项'],
+      humanMust: ['判断哪条复盘是真实发生过的，而不是自我安慰', '决定下一周只保留哪一个改善项'],
+      verify: ['复盘里三行都指向具体对话与具体句子', '改善表每行都有证据，不出现“我就是这样的人”式结论'],
+      prompt: '这是我本周三次重要对话的记录。请生成三行复盘（加分句/减分句/该暂停没停），\n再按八个维度出一张改善表，只保留一个下周最该先改的点，并说明理由：\n{{records}}'
+    }
+  ];
+
+  let active = 0;
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  }
+
+  function renderList() {
+    const list = document.getElementById('node-list');
+    list.innerHTML = NODES.map((n, i) => `
+      <li>
+        <button class="node-btn ${i === active ? 'active' : ''}" type="button" data-index="${i}">
+          <span class="node-seq">${n.seq}</span>
+          <span>
+            <span>${escapeHtml(n.title)}</span>
+            <span class="node-meta">⏱ ${n.min} 分钟</span>
+          </span>
+        </button>
+      </li>`).join('');
+    list.querySelectorAll('.node-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { active = Number(btn.dataset.index); render(); });
+    });
+  }
+
+  function renderDetail() {
+    const n = NODES[active];
+    document.getElementById('node-counter').textContent = `节点 ${active + 1}/${NODES.length}`;
+    document.getElementById('node-title').textContent = `${n.seq}. ${n.title}`;
+    document.getElementById('node-time').textContent = `预计 ${n.min} 分钟`;
+    document.getElementById('node-content').innerHTML = n.body;
+    document.getElementById('ai-does').innerHTML = n.aiDoes.map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+    document.getElementById('human-must').innerHTML = n.humanMust.map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+    document.getElementById('ai-verify').innerHTML = n.verify.map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+    document.getElementById('ai-prompt').textContent = n.prompt;
+    const prev = document.getElementById('prev-btn');
+    const next = document.getElementById('next-btn');
+    prev.disabled = active === 0;
+    next.disabled = active === NODES.length - 1;
+    prev.textContent = active > 0 ? `← ${NODES[active - 1].title}` : '← 上一节点';
+    next.textContent = active < NODES.length - 1 ? `${NODES[active + 1].title} →` : '已是最后一个节点';
+  }
+
+  function render() { renderList(); renderDetail(); }
+
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    if (active > 0) { active -= 1; render(); }
+  });
+  document.getElementById('next-btn').addEventListener('click', () => {
+    if (active < NODES.length - 1) { active += 1; render(); }
+  });
+
+  document.querySelectorAll('.nav-group-head').forEach((head) => {
+    head.addEventListener('click', () => {
+      const group = head.parentElement;
+      const open = group.classList.toggle('open');
+      head.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  function copyPrompt() {
+    const text = document.getElementById('ai-prompt').textContent;
+    const btn = document.querySelector('.copy-btn');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = '复制提示词'; }, 1200);
+      }).catch(() => {});
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>

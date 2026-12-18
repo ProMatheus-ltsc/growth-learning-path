@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模块卡与 AI 协作卡 · 静态预览</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+  <main class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
+    <header class="mb-8">
+      <p class="text-xs font-medium uppercase tracking-widest text-slate-500">Growth Learning Path · PRJ-2026-033 · S2 Demo</p>
+      <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">模块卡与节点 AI 协作卡</h1>
+      <p class="mt-2 text-sm leading-6 text-slate-600">
+        静态 HTML 预览（Tailwind CDN，无构建步骤），用于人工校对信息层级：一个模块卡、一个节点及其 AI 协作卡四栏。
+        文案取自 <code class="rounded bg-slate-200 px-1.5 py-0.5 text-[13px]">content/lessons/communication/c1.yaml</code>，为版式示意，不含任何个人数据。
+      </p>
+    </header>
+
+    <!-- 模块卡 -->
+    <section aria-labelledby="module-card-title" class="mb-10">
+      <h2 id="module-card-title" class="mb-3 text-sm font-semibold text-slate-500">模块卡</h2>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-700">C1</span>
+            <div>
+              <p class="text-xs text-slate-500">communication · 职场沟通与谈判</p>
+              <h3 class="text-lg font-semibold text-slate-900">沟通基本功与识人</h3>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-800">
+              深度 <span class="font-mono">deep</span>
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">
+              AI 分工 <span class="font-mono">collaborate</span> 人机协作
+            </span>
+          </div>
+        </div>
+
+        <p class="mt-4 text-sm leading-6 text-slate-600">加分句/减分句/暂停话术、识人四型与沟通改善优先级</p>
+
+        <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl bg-slate-50 p-3">
+            <dt class="text-xs text-slate-500">通过分</dt>
+            <dd class="mt-1 text-base font-semibold text-slate-900">80 <span class="text-xs font-normal text-slate-500">/ 100</span></dd>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-3">
+            <dt class="text-xs text-slate-500">抽卷题数</dt>
+            <dd class="mt-1 text-base font-semibold text-slate-900">10 <span class="text-xs font-normal text-slate-500">道</span></dd>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-3">
+            <dt class="text-xs text-slate-500">模块权重</dt>
+            <dd class="mt-1 text-base font-semibold text-slate-900">1.5</dd>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-3">
+            <dt class="text-xs text-slate-500">内容量</dt>
+            <dd class="mt-1 text-sm font-semibold text-slate-900">8 节点 · 48 题</dd>
+            <dd class="text-xs text-slate-500">6 主观 · 3 任务</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <!-- 节点 + AI 协作卡 -->
+    <section aria-labelledby="node-title-section">
+      <h2 id="node-title-section" class="mb-3 text-sm font-semibold text-slate-500">学习节点（1 / 8）与 AI 协作卡</h2>
+      <article class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">节点 1</span>
+            <span class="text-xs text-slate-500">12 分钟</span>
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+              节点 aiTier <span class="font-mono">collaborate</span>
+            </span>
+          </div>
+          <h3 class="mt-2 text-lg font-semibold text-slate-900">沟通问题自诊：三张清单</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">
+            先写下最近三次让你不舒服的对话，分别标注“事实 / 评价 / 请求”是否齐全；用“当前问题清单 → 整体改善清单 → 优先级清单”三步定位最该先改的一项，
+            判断优先级看“出现频率 × 造成代价”，不要一次改完所有场景。
+          </p>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-semibold text-slate-900">AI 协作卡</h4>
+            <span class="text-xs text-slate-500">四栏：AI 代劳 / 人必须做 / 验收 / 提示词示例</span>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-sky-200 bg-sky-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-sky-700">AI 代劳 <span class="font-mono normal-case">aiDoes</span></p>
+              <ul class="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+                <li class="flex gap-2"><span class="text-sky-500">•</span><span>把三条对话改写为“事实 + 影响 + 请求”的完成句</span></li>
+                <li class="flex gap-2"><span class="text-sky-500">•</span><span>按出现频率与造成代价给问题排序</span></li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-rose-200 bg-rose-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-rose-700">人必须做 <span class="font-mono normal-case">humanMust</span></p>
+              <ul class="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+                <li class="flex gap-2"><span class="text-rose-500">•</span><span>现场识别对方情绪与关系风险</span></li>
+                <li class="flex gap-2"><span class="text-rose-500">•</span><span>决定当下沟通还是换时间再谈</span></li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">验收 <span class="font-mono normal-case">verify</span></p>
+              <ul class="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+                <li class="flex gap-2"><span class="text-emerald-500">•</span><span>每条改写句不含评价性形容词</span></li>
+                <li class="flex gap-2"><span class="text-emerald-500">•</span><span>每条请求都能在 1 分钟内说清</span></li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">提示词示例 <span class="font-mono normal-case">prompt</span></p>
+              <pre class="mt-2 whitespace-pre-wrap rounded-lg bg-white p-3 font-mono text-xs leading-5 text-slate-700">把下面三条对话改写为“事实 + 影响 + 请求”三句，不添加评价词，
+并按“频率 × 代价”给出优先级排序，说明排序理由：
+{{dialogues}}</pre>
+              <p class="mt-2 text-xs text-slate-500"><code class="rounded bg-slate-200 px-1 py-0.5">{{dialogues}}</code> 为待填入的占位符，页面渲染时原样展示。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="mt-8 text-xs leading-5 text-slate-500">
+      <p>数据来源：目标仓 <code class="rounded bg-slate-200 px-1 py-0.5">content/lessons/communication/c1.yaml</code> 与 <code class="rounded bg-slate-200 px-1 py-0.5">public/content/growth/communication/c1/meta.json</code>。</p>
+      <p class="mt-1">本页仅用于 S2 人工审核版式与文案，不代表站点实际运行效果（实际页面由 React 组件渲染并可交互）。</p>
+    </footer>
+  </main>
+</body>
+</html>
