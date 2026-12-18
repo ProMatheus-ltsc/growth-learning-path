@@ -87,10 +87,10 @@ export default function Home() {
   }, [store]);
 
   const moduleByCode = useMemo(() => {
-    const map = new Map<string, CurriculumModuleMeta>();
+    const map = new Map<string, CurriculumModuleMeta & { subjectId: string }>();
     if (state.status === 'ready') {
       for (const subject of state.data.subjects) {
-        for (const mod of subject.modules) map.set(mod.id, mod);
+        for (const mod of subject.modules) map.set(mod.id, { ...mod, subjectId: subject.id });
       }
     }
     return map;
@@ -108,7 +108,7 @@ export default function Home() {
       <header className="space-y-1">
         <h1 className="text-2xl font-bold">AI 时代成长学习路径</h1>
         <p className="text-sm text-slate-500">
-          先选一条路径，再按课题模块逐关学习；学习进度保存在浏览器本地。
+          先选一条路径，再按课题模块逐关学习；也可以直接点击路径里的模块进入。学习进度保存在浏览器本地。
         </p>
       </header>
 
@@ -145,35 +145,88 @@ export default function Home() {
         {PATH_PLANS.map((plan) => {
           const selected = selectedPath === plan.id;
           const testId = `path-${plan.id.toUpperCase()}`;
+          const first = moduleByCode.get(plan.modules[0]);
           return (
-            <button
+            <div
               key={plan.id}
-              type="button"
-              data-testid={testId}
-              aria-pressed={selected}
-              onClick={() => choosePath(plan.id)}
-              className={`flex flex-col gap-2 rounded border p-4 text-left transition ${
+              data-testid={`path-card-${plan.id.toUpperCase()}`}
+              className={`flex flex-col gap-3 rounded border p-4 transition ${
                 selected
                   ? 'border-blue-500 bg-blue-50 shadow-sm'
                   : 'border-slate-200 bg-white hover:border-blue-300'
               }`}
             >
-              <span className="font-semibold">
-                路径 {plan.id.toUpperCase()} · {plan.name}
-              </span>
-              <span className="text-sm text-slate-500">{plan.summary}</span>
-              <span className="flex flex-wrap gap-1">
-                {plan.modules.map((mid) => (
-                  <span
-                    key={mid}
-                    className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600"
-                  >
-                    {moduleByCode.get(mid)?.code ?? mid}
+              <button
+                type="button"
+                data-testid={testId}
+                aria-pressed={selected}
+                onClick={() => choosePath(plan.id)}
+                className="flex w-full flex-col gap-2 text-left"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">
+                    路径 {plan.id.toUpperCase()} · {plan.name}
                   </span>
-                ))}
-              </span>
-              {selected && <span className="text-xs font-medium text-blue-600">已选择</span>}
-            </button>
+                  {selected && (
+                    <span className="shrink-0 text-xs font-medium text-blue-600">已选择</span>
+                  )}
+                </span>
+                <span className="text-sm text-slate-500">{plan.summary}</span>
+              </button>
+
+              <ol className="flex flex-col gap-1">
+                {plan.modules.map((mid, index) => {
+                  const meta = moduleByCode.get(mid);
+                  const code = meta?.code ?? mid.toUpperCase();
+                  return (
+                    <li key={mid}>
+                      {meta ? (
+                        <Link
+                          to={`/subject/${meta.subjectId}/module/${mid}/learn`}
+                          data-testid={`path-${plan.id.toUpperCase()}-module-${mid}`}
+                          title={meta.title}
+                          className="group flex items-center gap-2 rounded px-1.5 py-1 text-sm transition hover:bg-blue-50"
+                        >
+                          <span className="w-4 shrink-0 text-xs tabular-nums text-slate-400">
+                            {index + 1}
+                          </span>
+                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-700">
+                            {code}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-slate-700 group-hover:text-blue-700">
+                            {meta.title}
+                          </span>
+                        </Link>
+                      ) : (
+                        <span className="flex items-center gap-2 px-1.5 py-1 text-sm text-slate-400">
+                          <span className="w-4 shrink-0 text-xs tabular-nums">{index + 1}</span>
+                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500">
+                            {code}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">
+                            {state.status === 'error' ? '模块未加载' : '加载中…'}
+                          </span>
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+
+              {first ? (
+                <Link
+                  to={`/subject/${first.subjectId}/module/${first.id}/learn`}
+                  data-testid={`path-${plan.id.toUpperCase()}-start`}
+                  className="mt-auto inline-flex items-center justify-center rounded border border-blue-500 px-3 py-1.5 text-sm font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                >
+                  从第 1 关开始
+                </Link>
+              ) : (
+                <span className="mt-auto rounded border border-slate-200 px-3 py-1.5 text-center text-sm text-slate-400">
+                  从第 1 关开始
+                </span>
+              )}
+            </div>
           );
         })}
       </div>
