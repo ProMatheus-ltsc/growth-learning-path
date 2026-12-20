@@ -26,6 +26,7 @@ import {
   recordKey,
 } from '../storage';
 import { filterValidQuestions } from '../lib/quiz';
+import { expandDenseLists } from '../lib/readable';
 import ModuleChrome from '../components/ModuleChrome';
 import NodeQuiz from '../components/NodeQuiz';
 
@@ -74,7 +75,9 @@ const MASTERY_COLUMNS = [
 function MasteryCard({ node }: { node: LessonNode }) {
   const role: AIRole = node.aiRole ?? { aiDoes: [], humanMust: [], verify: [], prompt: '' };
   const [copied, setCopied] = useState(false);
-  const guide = (node.humanGuide ?? '').trim();
+  // 内容源里大量列表项用「；」串联多个概念，一条可长达 400–500 字。
+  // 渲染前展开成父子层级，让每个概念各占一行，眼睛有落点。
+  const guide = expandDenseLists((node.humanGuide ?? '').trim());
   const prompt = (role.prompt ?? '').trim();
   const itemsByColumn: Record<(typeof MASTERY_COLUMNS)[number]['key'], string[]> = {
     human: (role.humanMust ?? []).filter((item) => item.trim().length > 0),
@@ -411,7 +414,7 @@ export default function ModuleLearn() {
 
               <div className="markdown-body">
                 <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
-                  {activeNode.content}
+                  {expandDenseLists(activeNode.content)}
                 </ReactMarkdown>
               </div>
 

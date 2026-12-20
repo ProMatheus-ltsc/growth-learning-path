@@ -22,10 +22,25 @@
     --sc: #2563eb;
   }
 
+  /**
+   * 阅读区排版。
+   *
+   * 可读性的第一约束是**每行字数**，不是字号。中文正文的舒适区间约 30–40 字/行
+   * （西文 60–75 字符），对应约 34–38em。此前容器不设上限，宽屏下一行能排到
+   * 100 字以上，眼睛回行时极易串行 —— 这是「读起来累」的首要原因，且与内容
+   * 质量无关。
+   *
+   * 用 `max-width` 而非固定宽度：窄屏自然占满，宽屏居中留白。
+   */
   .markdown-body {
     @apply text-[15px] leading-7 text-slate-800;
     word-break: break-word;
+    max-width: 38em;
   }
+  /**
+   * 段落间距要显著大于行高，否则整块文字会糊成一片。
+   * `leading-7` = 1.75rem，段距取 0.9rem 时视觉分组才成立。
+   */
   .markdown-body h1 {
     @apply mb-3 mt-6 border-b border-slate-200 pb-2 text-2xl font-bold;
   }
@@ -41,14 +56,52 @@
   .markdown-body p {
     @apply my-2;
   }
+  /* 首段贴住标题时不要再叠一层上边距 */
+  .markdown-body > :first-child {
+    @apply mt-0;
+  }
   .markdown-body ul {
     @apply my-2 list-disc space-y-1 pl-6;
   }
   .markdown-body ol {
     @apply my-2 list-decimal space-y-1 pl-6;
   }
+  /**
+   * 列表项本身也要限宽：`max-width` 加在 `.markdown-body` 上时，长列表项仍会
+   * 撑满整行。这里让列表项的行长与正文一致，并把行高略放大以缓解密集感。
+   */
+  .markdown-body li {
+    @apply leading-7;
+    max-width: 36em;
+  }
+  /**
+   * 中文正文用 `text-justify` 会在窄栏产生过大字间距，保持左对齐更稳。
+   * 加 `hyphens` 无意义（中文无连字符），故只声明对齐方式。
+   */
+  .markdown-body p,
+  .markdown-body li {
+    text-align: left;
+  }
+  /**
+   * 长段落内的「粗体引导词 + 正文」是本项目最常用的结构。
+   * 让粗体在视觉上真正起到小标题的作用，而不是和正文糊在一起。
+   */
+  .markdown-body strong {
+    @apply font-semibold text-slate-900;
+  }
   .markdown-body li > ul {
     @apply mt-1;
+  }
+  /**
+   * 嵌套子项（由 readable.ts 从「；」展开而来）用更轻的标记与更紧的行距，
+   * 让父项一眼可辨、子项读起来不抢戏。
+   */
+  .markdown-body li > ul > li {
+    @apply text-[14px] leading-6 text-slate-700;
+    max-width: 34em;
+  }
+  .markdown-body li > ul {
+    @apply list-[circle] pl-5;
   }
   .markdown-body a {
     @apply underline underline-offset-2;
