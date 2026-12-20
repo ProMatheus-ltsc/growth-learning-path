@@ -27,6 +27,7 @@ import {
 } from '../storage';
 import { filterValidQuestions } from '../lib/quiz';
 import { expandDenseLists } from '../lib/readable';
+import { enhanceMarkdown } from '../lib/markdownEnhance';
 import ModuleChrome from '../components/ModuleChrome';
 import NodeQuiz from '../components/NodeQuiz';
 
@@ -105,7 +106,10 @@ function MasteryCard({ node }: { node: LessonNode }) {
           data-testid="mastery-guide"
           className="markdown-body rounded-lg border border-blue-200 bg-blue-50/50 px-4 py-3 text-sm"
         >
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeHighlight, enhanceMarkdown]}
+          >
             {guide}
           </ReactMarkdown>
         </div>
@@ -413,7 +417,10 @@ export default function ModuleLearn() {
               </div>
 
               <div className="markdown-body">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeHighlight, enhanceMarkdown]}
+                >
                   {expandDenseLists(activeNode.content)}
                 </ReactMarkdown>
               </div>
