@@ -152,13 +152,17 @@
   }
   .markdown-body td {
     @apply border-b border-slate-100 px-3 py-2 align-top text-[13.5px] leading-6 text-slate-700;
-    /* 单元格保留自然换行，但不让单列被压得过窄 */
-    min-width: 5em;
   }
-  /* 首列作为「行标题」，加粗并略深，形成扫读锚点 */
+  /* 首列作为「行标题」，加粗并略深，形成扫读锚点；不设最小宽度，
+     否则像「步」这种短标题列会白白吃掉一大片横向空间。 */
   .markdown-body td:first-child {
     @apply font-medium text-slate-900;
     white-space: nowrap;
+    width: 1%;
+  }
+  /* 内容列才需要最小宽度，避免被压成一两个字的竖条 */
+  .markdown-body td:not(:first-child) {
+    min-width: 8em;
   }
   .markdown-body tr:last-child td {
     @apply border-b-0;
